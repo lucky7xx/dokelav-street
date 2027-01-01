@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // `npm run dev` only: lets a phone on the home Wi-Fi open the page
+  allowedDevOrigins: ["192.168.1.*"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
