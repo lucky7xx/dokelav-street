@@ -6,6 +6,8 @@ A walkable 3D village street in Dokelav, Gujarat. Next.js shows the Three.js gam
     npm run dev      # http://localhost:3000
                      # phone version: http://localhost:3000/game/index.html#phone
 
+Add `?stats` to the address to see how a phone is doing: pictures per second, sharpness, late pictures.
+
 - `app/`, `components/` - the Next.js page: loading door, start sign, menu
 - `lib/game-bridge.ts` - the messages between the page and the game (the game's side is `public/game/bridge.js`)
 - `public/game/` - the working copy of the game (plain JavaScript, Three.js r160 from a CDN)

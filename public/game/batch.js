@@ -26,7 +26,7 @@ export const plainBatch = s => { s.vertexShader = '#undef USE_BATCHING\n' + s.ve
 const CODE = { head: '#include <common>\nflat varying int vCode;', set: 'vCode=int(color.a*65535.+.5);' };
 
 function materials(R, T, solid, cards, LITE, uWays) {
-  const size = LITE ? 512 : 1024, an = LITE ? 3 : 8, pic = n => T[n].image, NS = solid.map(n => ({ dirt: .9, field: .7, concrete: .8, cloth: .5 })[n] ?? .75);
+  const size = LITE ? 512 : 1024, an = LITE ? 6 : 8, pic = n => T[n].image, NS = solid.map(n => ({ dirt: .9, field: .7, concrete: .8, cloth: .5 })[n] ?? .75);
   const A = { uMapA: { value: stack(R, solid.map(pic), size, true, an) }, uNrmA: { value: stack(R, solid.map(n => pic(n + '_n')), size, false, an) } }, Z = Object.fromEntries([['uStC', 'c', true], ['uStN', 'n', false], ['uStA', 'a', false]].map(([u, k, srgb]) => [u, { value: stack(R, SURFACES.map(n => pic(`st/${n}_${k}`)), size, srgb, an) }])), B = { uCardA: { value: stack(R, cards.map(pic), size, true, an) } };
   const white = dot(255, 255, 255), flat = dot(128, 128, 255), pars = 'precision highp sampler2DArray;flat varying int vCode;';
   const wrap = (m, edit, key) => { const first = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { first(s, r); plainBatch(s); s.vertexShader = s.vertexShader.replace('#include <common>', CODE.head).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + CODE.set); edit(s); }; m.customProgramCacheKey = () => key; return m; };
@@ -60,7 +60,7 @@ function waysMap(roads, spline, trees) {
 const worn = name => { if (/Temple|temple/.test(name)) return 0; if (/^West 03|^Home street - things on the west/.test(name)) return 1; if (/^East 03|^Home street/.test(name)) return 7; if (/^West 04/.test(name)) return 4; if (/^East 04/.test(name)) return 5; if (/\bnew\b|modern|hall, |Gram Panchayat|health/.test(name)) return 2; if (/old|ruin|mud|broken|fallen|shed/.test(name)) return 7; if (/wall/.test(name)) return 5; let h = 7; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 9973; return 2 + h % 6; };
 
 export async function packVillage({ R, groups, T, TEX, CARDS, MATS, GR, SMALL, LITE, freed, tick }) {
-  const solid = Object.keys(TEX), [[body, dBody], [leaf, dLeaf]] = materials(R, T, solid, CARDS, LITE, { value: waysMap(groups.roads, groups.spline, groups.trees) }), SIZE = LITE ? 110 : 160, regions = new Map(), chunks = [], root = new THREE.Group(); root.name = 'packed village';
+  const solid = Object.keys(TEX), [[body, dBody], [leaf, dLeaf]] = materials(R, T, solid, CARDS, LITE, { value: waysMap(groups.roads, groups.spline, groups.trees) }), SIZE = LITE ? 75 : 160, regions = new Map(), chunks = [], root = new THREE.Group(); root.name = 'packed village';
   const code = (n, m, G) => { if (m.card) return CARDS.indexOf(m.card); const t = m.tex, g = /^hLeaf/.test(n) ? 0 : m.grime ?? (GR[t] || 0); return (t ? solid.indexOf(t) + 1 : 0) | (m.rough < .28 ? 0 : m.rough < .66 ? 1 : 2) << 5 | (m.metal > .4 ? 2 : m.metal > .12 ? 1 : 0) << 7 | (g < .1 ? 0 : g < .55 ? 1 : 2) << 9 | (SOIL.has(t) ? 1 : 0) << 11 | G.worn << 12; }; for (const G of groups.list) G.worn = worn(G.name);
   let n = 0; for (const G of groups.list) { if (++n % 12 === 0) await tick(n / groups.list.length * .5);
     const wide = (() => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const k in G.parts) { const p = G.parts[k].p; for (let i = 0; i < p.length; i += 3) { a = Math.min(a, p[i]); b = Math.max(b, p[i]); c = Math.min(c, p[i + 2]); d = Math.max(d, p[i + 2]); } } return Math.max(b - a, d - c) > 60; })(), back = /Background|Ground/.test(G.name), bins = new Map();
@@ -91,6 +91,8 @@ export async function packVillage({ R, groups, T, TEX, CARDS, MATS, GR, SMALL, L
     eye(pos, k, see) { for (const o of meshes) { o.near = fill(o, o.eye, pos, k, see, false) + (o.material === leaf ? 500 : 0); o.visible = o.eye.k > 0; } },
     // what throws a shadow into the lit square
     sun(pos, k, see) { for (const o of meshes) { if (o.castShadow) fill(o, o.sun, pos, k, see, true); else o.sun.k = 0; o.visible = o.sun.k > 0 || o.eye.k > 0; } },
+    // the nearest piece that the graphics chip does not have yet: visible for one picture with nothing to draw, which sends its data
+    send(pos, reach) { let b = null, m = reach; for (const o of meshes) if (!o.sent) { const d = o.box.distanceToPoint(pos); if (o.visible) o.sent = true; else if (d < m) { m = d; b = o; } } if (b) { b.sent = true; b.visible = true; } },
     // once, while loading: send everything to the graphics chip
     all() { for (const o of meshes) o.visible = true; } };
 }

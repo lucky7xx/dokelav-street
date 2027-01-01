@@ -29,10 +29,10 @@ float street(int ly,vec2 uvm,vec3 paint,out vec3 col,out vec3 N,out float R,out 
     float mg=smoothstep(.32,.68,edge*.95+.28*(1.-track)*n3+(hg.b-.5)*.55-track*.3);
     vec3 e=mix(a,b,smoothstep(.38,.62,n1*.5+n2*.5+(ha.b-.5)*.25));col=mix(e,g*1.05,mg);
     col*=vec3(.92,.84,.73)*(.72+.42*n1+.3*(n2-.5));col=mix(col,vec3(dot(col,vec3(.3,.59,.11)))*vec3(1.1,1.,.86),.35*smoothstep(.4,.8,n2));col*=1.-.26*track;col*=1.+.16*(1.-track)*smoothstep(.5,.15,r);
-    N=mix(mix(sN(u*.43,${S.road}),sN(q*.29+.3,${S.road}),.35),sN(q*.62,${S.gravel}),mg)*vec3(1.5,1.5,1.);N.xy*=1.-.45*track;if(abs(p.x)<4.2)N.x+=track*(r-.8)*sign(p.x)*1.1;
+    N=mix(${LITE ? `sN(u*.43,${S.road})` : `mix(sN(u*.43,${S.road}),sN(q*.29+.3,${S.road}),.35)`},sN(q*.62,${S.gravel}),mg)*vec3(1.5,1.5,1.);N.xy*=1.-.45*track;if(abs(p.x)<4.2)N.x+=track*(r-.8)*sign(p.x)*1.1;
     R=mix(mix(ha.g,hg.g,mg),.8,track*.4);O=mix(ha.r,hg.r,mg);
     float lf=ways.g*1.1+smoothstep(2.1,2.9,r)*.3*n1;lf=smoothstep(.52,.8,lf*(.55+.9*n3)+(n2-.5)*.5);
-    if(lf>.01){vec3 al=sA(q*.9,${S.litter});lf*=smoothstep(.25,.5,al.b+lf*.45);col=mix(col,dry(sC(q*.9,${S.litter})),lf*.85);N=mix(N,sN(q*.9,${S.litter})*vec3(1.3,1.3,1.),lf);R=mix(R,.85,lf);O=mix(O,al.r,lf);}
+    if(lf>.01){vec3 al=sA(q*.9,${S.litter});lf*=smoothstep(.25,.5,al.b+lf*.45);col=mix(col,dry(sC(q*.9,${S.litter})),lf*.85);${LITE ? `` : `N=mix(N,sN(q*.9,${S.litter})*vec3(1.3,1.3,1.),lf);`}R=mix(R,.85,lf);O=mix(O,al.r,lf);}
     float wet=smoothstep(.3,.62,max(blob(p.xz,vec2(-2.7,5.5),vec2(.8,1.15))*1.25,blob(p.xz,vec2(2.35,7.2),vec2(.34,4.6))*.85)*(.6+.8*n3)+(.5-ha.b)*.25);wet=max(wet,.8*smoothstep(.80,.92,gB(p.xz*.031+.37)*.7+n3*.3));
     col*=1.-.52*wet;R=mix(R,.3+.25*ha.g,wet);N.xy*=1.-.5*wet;
     return w; }
@@ -47,10 +47,10 @@ float street(int ly,vec2 uvm,vec3 paint,out vec3 col,out vec3 N,out float R,out 
     R=mix(clamp(.55+.45*aa.g,0.,1.),.95,off)-.18*tide;O=mix(1.,ca.r,.4+.6*min(1.,dm))*mix(1.,aa.r,.25);return w; }
   if(ly==3){ // ---- cement: old stains, hair cracks, dust and oil on top
     vec3 a=sC(u*.33,${S.worn}),aa=sA(u*.33,${S.worn}),b=sC(turn(u)*.41,${S.concrete}),ba=sA(turn(u)*.41,${S.concrete});float m=smoothstep(.36,.64,n2*.6+n1*.4);
-    col=mix(a,b,m)*paint*(.84+.34*n2);N=mix(sN(u*.33,${S.worn}),sN(turn(u)*.41,${S.concrete}),m)*vec3(2.2,2.2,1.);R=mix(aa.g,ba.g,m);O=mix(aa.r,ba.r,m);
+    col=mix(a,b,m)*paint*(.84+.34*n2);N=${LITE ? `sN(turn(u)*.41,${S.concrete})` : `mix(sN(u*.33,${S.worn}),sN(turn(u)*.41,${S.concrete}),m)`}*vec3(2.2,2.2,1.);R=mix(aa.g,ba.g,m);O=mix(aa.r,ba.r,m);
     if(up&&vWN.y<0.){col*=.9;}else if(up){float dust=smoothstep(.42,.78,n2*.55+gB(u*.31+.6)*.45);col=mix(col,sC(u*.5,${S.road})*.92,dust*.5);R=mix(R,.95,dust*.5);
       float oil=smoothstep(.35,.7,blob(p.xz,vec2(-5.6,9.35),vec2(.34,.3))*(.7+.6*n3)+.12);float wet=smoothstep(.3,.6,blob(p.xz,vec2(-4.3,5.55),vec2(1.5,.55))*(.55+.9*n3));col*=(1.-.6*oil)*(1.-.45*wet);R=mix(R,.28,max(oil*.7,wet*.8));
-      float lf=smoothstep(.55,.85,texture2D(uWays,mp).g*(.5+.9*n3)+(n2-.5)*.4);if(lf>.01){vec3 al=sA(u*.9,${S.litter});lf*=smoothstep(.3,.55,al.b+lf*.3);col=mix(col,dry(sC(u*.9,${S.litter})),lf);N=mix(N,sN(u*.9,${S.litter}),lf);O=mix(O,al.r,lf);} }
+      float lf=smoothstep(.55,.85,texture2D(uWays,mp).g*(.5+.9*n3)+(n2-.5)*.4);if(lf>.01){vec3 al=sA(u*.9,${S.litter});lf*=smoothstep(.3,.55,al.b+lf*.3);col=mix(col,dry(sC(u*.9,${S.litter})),lf);${LITE ? `` : `N=mix(N,sN(u*.9,${S.litter}),lf);`}O=mix(O,al.r,lf);} }
     else {float run=smoothstep(.45,.8,gB(vec2(u.x*.55,u.y*.07))*.7+n3*.3);col*=1.-.3*run;float low=smoothstep(.4,.0,gy+(n2-.5)*.4);col=mix(col,sC(u*.5,${S.road})*.8,low*.55);}
     return w; }
   if(ly==8){vec2 q=u*.62;vec3 a=sA(q,${S.brick});col=sC(q,${S.brick})*paint*(.75+.5*n2);N=sN(q,${S.brick})*vec3(1.4,1.4,1.);R=a.g;O=a.r;return w;}
