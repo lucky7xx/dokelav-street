@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,interactive-widget=resizes-content">
+<title>Dokelav street in 3D</title>
+<meta name="claude:search" content="A third-person walking game set on a village street in Dokelav, Gujarat. The player walks, runs and jumps through the whole village: painted houses, a pink temple, a dairy, a hill road, cattle and other people, with changing time of day. Works on computers and phones, with touch controls. Similar to an open-world exploration game or virtual street tour.">
+<style>
+:root{color-scheme:dark;--bg:#1d130ecc;--ink:#fff6ea;--dim:#e3cdb9;--hot:#f0b45a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#1d130e;color:var(--ink);font:16px/1.45 "Mukta","Noto Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.t body,body.t{position:fixed;inset:0}
+#stage{position:absolute;inset:0;overflow:hidden}canvas#c{width:100%;height:100%;display:block;touch-action:none;outline:none}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#4a3022;color:var(--ink);cursor:pointer}button:hover{background:#61402e}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#start{position:absolute;inset:0;display:grid;align-content:end;justify-items:start;padding:clamp(20px,6vw,64px);background:linear-gradient(0deg,#140c08 0,#140c0899 45%,#140c0800 80%)}
+h1{margin:0;font-size:clamp(34px,6vw,52px);line-height:1.05}#start p{margin:10px 0 18px;color:var(--dim);max-width:46ch}
+#go{background:var(--hot);color:#241505;font-weight:700;font-size:19px;min-height:54px;padding:0 30px}#go:disabled{background:#6b5844;color:#d9c6b0;cursor:default}
+#bar{width:min(320px,80vw);height:6px;border-radius:3px;background:#5a4434;margin:0 0 16px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--hot)}
+.hud{display:none}.on .hud{display:block}
+#map{position:absolute;left:14px;top:14px;width:166px;height:236px;border-radius:8px;background:var(--bg);cursor:pointer}
+#menu{position:absolute;right:14px;top:14px;text-align:right}#panel{display:none;margin-top:8px;padding:14px;background:#1d130ef2;border-radius:8px;text-align:left;width:250px}#panel.open{display:block}
+#panel label{display:block;font-size:15px}#panel input{width:100%;height:40px;accent-color:var(--hot)}#panel button{width:100%;margin-top:8px;text-align:left}
+#tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:8px 14px;border-radius:6px;background:var(--bg);font-size:15px;text-align:center;max-width:92vw;transition:opacity .6s}
+#touch{display:none}.on.t #touch{display:block}
+#stick{position:absolute;left:24px;bottom:30px;width:124px;height:124px;border-radius:50%;background:#1d130e66;border:2px solid #fff5;pointer-events:none;opacity:.65}#stick.live{opacity:1}#stick.run{border-color:var(--hot)}
+#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#fff6eacc}#stick.run i{background:var(--hot)}
+#touch button{position:absolute;border-radius:50%;padding:0;background:#1d130eb0;border:2px solid #fff6;touch-action:none}#jump{right:22px;bottom:34px;width:84px;height:84px}#run{right:116px;bottom:26px;width:64px;height:64px}#touch #run.held{background:var(--hot);color:#241505}
+#mapx{position:absolute;left:50%;bottom:max(16px,3dvh);transform:translateX(-50%);z-index:3}
+.t #map{width:92px;height:131px}#map.big{z-index:4;left:50%;top:44%;transform:translate(-50%,-50%);height:min(76dvh,128vw);width:auto;aspect-ratio:332/472;background:#1d130ef5}
+.t #panel{max-height:calc(100dvh - 86px);overflow-y:auto;touch-action:pan-y}.t #tip{bottom:172px}
+body.busy.t #touch,body.busy.t #tip{display:none}#menu{z-index:4}
+#lost{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;background:#1d130ef5;text-align:center}#lost[hidden],#mapx[hidden]{display:none}
+@media(orientation:landscape){.t #tip{bottom:16px;max-width:44vw}.t #start{padding:18px 28px}}@media(max-height:460px){.t #map{width:78px;height:111px}h1{font-size:32px}#start p{margin:6px 0 12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+</head><body>
+<div id="stage"><canvas id="c" tabindex="0" aria-label="3D street. Walk with W A S D, look with the mouse."></canvas></div>
+<canvas id="map" class="hud" width="332" height="472" role="button" aria-label="Street map. Click a place to go there."></canvas>
+<div id="menu" class="hud"><button id="open" aria-expanded="false">Settings</button><div id="panel">
+<label for="time">Time of day: <output id="clock">9:45 am</output><input id="time" type="range" min="6.5" max="18.5" step="0.25" value="9.75"></label>
+<button id="view">View: behind you</button><button id="snd">Sound: on</button><button id="gfx">Graphics: high</button><button id="full">Full screen</button></div></div>
+<button id="mapx" hidden>Close map</button><div id="tip" class="hud" role="status"></div>
+<div id="touch"><div id="stick"><i></i></div><button id="run" aria-pressed="false">Run</button><button id="jump">Jump</button></div>
+<div id="start"><h1>Dokelav street in 3D</h1><p id="how">Walk with W A S D, look with the mouse, Shift to run, Space to jump, V to see through your own eyes. E to ride or to ask for milk, F to punch.</p><div id="bar" role="progressbar" aria-label="Loading"><i></i></div><button id="go" disabled>Loading…</button></div>
+<div id="lost" hidden><p>The phone ran out of graphics memory. Close other apps and load the game again.</p><button onclick="location.reload()">Load again</button></div>
+<script>self.LITE = matchMedia('(pointer:coarse)').matches || location.hash === '#phone'; // phones and tablets get the lighter build</script>
+<script>{ const show = m => { if (self.READY || document.getElementById('err')) return; const p = document.createElement('p'); p.id = 'err'; p.style.color = '#ffb37a'; p.textContent = 'The game could not start: ' + m; const b = document.createElement('button'); b.textContent = 'Try again'; b.onclick = () => location.reload(); document.getElementById('start').append(p, b); }; // say what went wrong instead of standing still
+addEventListener('error', e => show(e.message || (e.target && e.target.src ? 'a file did not load' : 'unknown problem')), true); addEventListener('unhandledrejection', e => show(e.reason && e.reason.message || String(e.reason))); }</script>
+<script type="module" src="game.js"></script>
+</body></html>
