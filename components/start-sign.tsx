@@ -31,7 +31,7 @@ export function StartSign({ touch, onPlay, onSettings }: { touch: boolean; onPla
       <p className="mt-4 short:mt-3 text-[0.95rem]/6">
         {touch
           ? "Left thumb walks, right thumb looks around."
-          : "W A S D to walk, mouse to look, Shift to run, Space to jump."}
+          : "Arrow keys or W A S D to walk and turn, mouse to look, Shift to run, Space to jump."}
       </p>
     </motion.section>
   );

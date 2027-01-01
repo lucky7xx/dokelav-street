@@ -8,7 +8,8 @@ const QUALITY: Record<Quality, string> = { fast: "Fast", smooth: "Smooth", high:
 const VIEW: Record<View, string> = { behind: "Behind you", eyes: "Your eyes" };
 
 const KEYS: [string, string][] = [
-  ["W A S D", "Walk"],
+  ["Arrows, W A S D", "Walk and turn"],
+  ["Mouse", "Look around"],
   ["Shift", "Run"],
   ["Space", "Jump"],
   ["E", "Ride, talk, ask for milk"],
