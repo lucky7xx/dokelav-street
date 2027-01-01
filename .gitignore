@@ -43,3 +43,6 @@ next-env.d.ts
 # untouched backup of the game, and the tools that made it (source holds a private photo)
 /street
 /source
+
+# your own photos stay on your computer; only the finished pictures are used
+/photos

@@ -22,7 +22,7 @@ export function VillageGame() {
       <main className="fixed inset-0 h-dvh overflow-hidden bg-soot">
         <iframe
           ref={frame}
-          src="/game/index.html"
+          src={process.env.NEXT_PUBLIC_GAME}
           title="Dokelav street in 3D"
           className="block h-full w-full border-0"
           allow="fullscreen; autoplay"

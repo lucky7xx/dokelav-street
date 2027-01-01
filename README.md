@@ -36,3 +36,9 @@ Leaves, cut from the plants shrub_01, shrub_02 and tree_small_02.
 ## Movement
 
 Walking, running and standing come from the Carnegie Mellon University Motion Capture Database (mocap.cs.cmu.edu), recordings 07_01, 07_04, 09_07, 35_01, 40_11 and 41_11. The data is free to use, also in products. It was created with funding from NSF EIA-0196217.
+
+## Putting it online (Vercel)
+
+Import the repository at vercel.com/new and press Deploy; no settings are needed. The address of the live site is filled in by itself, so share pictures work.
+Every release gets its own address for the game files (`/g/<version>/`), so browsers keep them for a year and still see a new release at once.
+`street/`, `source/` (private photo) and `photos/` are never uploaded: see `.gitignore` and `.vercelignore`.
