@@ -17,6 +17,8 @@ Add `?stats` to the address to see how a phone is doing: pictures per second, sh
 - `public/game/lib/three/` - Three.js 0.188, made by `npm run three`; nothing comes from another website
 - `public/game/batch.js` - draws the whole village in a few draw calls
 - `public/game/zone.js` - realistic surfaces, leaves and wind for the whole village, and the things in front of the home
+- `public/game/body.js` - skin, hair and eyes
+- `public/game/motion.bin` - recorded human movement, made by `tools/build-motion.mjs`
 - `public/game/dress.js` - finds free places by the walls and puts cots, pots, drums, plants and cables there
 - `tools/` - `npm run assets` makes the compressed people and pictures again from `street/`
 - `docs/` - screenshots of each phase
@@ -30,3 +32,7 @@ Take it straight on, in the shade, filling the picture. It replaces the colour; 
 
 Street surfaces: dirt_floor, gravelly_sand, dry_decay_leaves, grey_plaster_03, peeling_painted_wall, cracked_concrete_02, concrete_floor_damaged_01, brick_wall_006, wood_peeling_paint_weathered, rusty_metal_04, bark_brown_02.
 Leaves, cut from the plants shrub_01, shrub_02 and tree_small_02.
+
+## Movement
+
+Walking, running and standing come from the Carnegie Mellon University Motion Capture Database (mocap.cs.cmu.edu), recordings 07_01, 07_04, 09_07, 35_01, 40_11 and 41_11. The data is free to use, also in products. It was created with funding from NSF EIA-0196217.

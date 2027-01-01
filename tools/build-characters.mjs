@@ -19,7 +19,7 @@ const ALL = [...PEOPLE, "baby"].flatMap((n) => [n, "m/" + n]);
 
 // How much of each part a phone keeps. strands: whole hairs are left out, the rest is made simpler.
 const PHONE = {
-  me: { skin: 0.4, chain: 0.2, strands: 0.55, eye: 0.5, cuff: 0.6, shirt: 0.8, pants: 0.8 },
+  me: { skin: 0.4, chain: 0.2, strands: 0.78, eye: 0.5, cuff: 0.6, shirt: 0.8, pants: 0.8 },
   baby: { skin: 0.17, shirt: 0.2, pants: 0.2, limb: 0.2, trim: 0.25, eye: 0.4, strands: 0.2 },
   other: { skin: 0.75, eye: 0.4, glass: 0.3, leather: 0.6 },
 };
@@ -107,6 +107,7 @@ async function build(name) {
     const keep = PHONE[who] ?? PHONE.other;
     for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const n = p.getMaterial().getName(), r = keep[n]; if (r && n !== "far") setIndex(doc, p, n === "strands" ? thin(p, r) : simplify(p, r)); }
   }
+  for (const a of doc.getRoot().listAnimations()) a.dispose(); // movement is shared by everybody: tools/build-motion.mjs
   const used = new Map();
   for (const m of doc.getRoot().listMaterials()) { if (m.getBaseColorTexture()) used.set(m.getBaseColorTexture(), "colour"); if (m.getNormalTexture()) used.set(m.getNormalTexture(), "normal"); }
   const log = console.log; console.log = () => {}; // the encoder talks a lot

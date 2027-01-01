@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "assets": "node tools/build-textures.mjs && node tools/build-street.mjs && node tools/build-characters.mjs",
+    "assets": "node tools/build-textures.mjs && node tools/build-street.mjs && node tools/build-motion.mjs && node tools/build-characters.mjs",
     "three": "node tools/build-three.mjs"
   },
   "dependencies": {
