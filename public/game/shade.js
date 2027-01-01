@@ -1,7 +1,8 @@
 // Realistic shading on top of three.js: baked sky light, dirt, damp streaks and wind.
 import * as THREE from 'three';
 export const U = { uLight: { value: null }, uLight2: { value: null }, uGrime: { value: null }, uTime: { value: 0 }, uLand: { value: null }, uBounce: { value: new THREE.Color('#8a6a4a') } };
-{ const c = THREE.ShaderChunk, a = 'color = AgXOutsetMatrix * color;'; c.tonemapping_pars_fragment = c.tonemapping_pars_fragment.replace(a, 'color=pow(max(color,vec3(0.)),vec3(1.17)); color=mix(vec3(dot(color,vec3(.2126,.7152,.0722))),color,1.24);\n' + a); } // a little more punch, like a phone camera
+{ const c = THREE.ShaderChunk, a = 'color = AgXOutsetMatrix * color;', phone = globalThis.LITE, deep = phone ? '1.27' : '1.17', rich = phone ? '1.34' : '1.24'; // phones: deeper shade and richer colour, because they have no fine shade data and are used in bright places
+  c.tonemapping_pars_fragment = c.tonemapping_pars_fragment.replace(a, 'color=pow(max(color,vec3(0.)),vec3(' + deep + ')); color=mix(vec3(dot(color,vec3(.2126,.7152,.0722))),color,' + rich + ');\n' + a); } // a little more punch, like a phone camera
 export function setLand(land) { // how high the ground is, so that every wall knows its own foot
   const X = 372, Z = 374, d = new Float32Array(X * Z); for (let z = 0; z < Z; z++) for (let x = 0; x < X; x++) d[z * X + x] = land(-696 + (x + .5) * 3, -516 + (z + .5) * 3); const h = new Uint16Array(X * Z); for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(d[i]); const t = new THREE.DataTexture(h, X, Z, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; U.uLand.value = t; }
 export function setLight(img, X = 324, Y = 35, Z = 440, C = 5, to = 'uLight') { // 440 x 35 x 324 probes packed in one picture
