@@ -6,8 +6,10 @@ A walkable 3D village street in Dokelav, Gujarat. Next.js shows the Three.js gam
     npm run dev      # http://localhost:3000
                      # phone version: http://localhost:3000/game/index.html#phone
 
-- `app/` - the Next.js page
+- `app/`, `components/` - the Next.js page: loading door, start sign, menu
+- `lib/game-bridge.ts` - the messages between the page and the game (the game's side is `public/game/bridge.js`)
 - `public/game/` - the working copy of the game (plain JavaScript, Three.js r160 from a CDN)
 - `street/` - untouched backup, never edit (not in git)
 - `source/` - tools that made the textures, light and people (not in git, holds a private photo)
-- `docs/phase-1/` - baseline screenshots
+- `public/game/lib/gsap-core.js` - copied from `node_modules/gsap`, used by the drone shot
+- `docs/` - screenshots of each phase

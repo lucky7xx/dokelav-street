@@ -1,9 +1,147 @@
 @import "tailwindcss";
 
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-  background: #1d130e;
+/* A phone held sideways */
+@custom-variant short (@media (max-height: 460px));
+
+/* Colours from the street itself: maroon doors, lime-washed walls, marigolds, asopalav leaves, the blue-green house paint. */
+@theme {
+  --color-soot: #1d130e;
+  --color-maroon: #6d1f1a;
+  --color-maroon-dark: #4d1713;
+  --color-maroon-light: #8a3029;
+  --color-lime: #f2e3c2;
+  --color-marigold: #f0a92e;
+  --color-saffron: #d9701c;
+  --color-leaf: #47763a;
+  --color-leaf-dark: #2f5a30;
+  --color-teal: #14626b;
+  --font-sign: var(--font-mogra), sans-serif;
+  --font-sans: var(--font-hind), sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--color-maroon-dark);
+    color: var(--color-soot);
+    font-weight: 500;
+  }
+}
+
+@layer components {
+  /* A tin shop sign: flat paint with one painted line inside the edge. */
+  .sign-board {
+    background: var(--color-lime);
+    color: var(--color-soot);
+    border: 6px solid var(--color-maroon);
+    outline: 2px solid var(--color-marigold);
+    outline-offset: -11px;
+    box-shadow: 0 6px 0 var(--color-soot);
+  }
+
+  .paint-button {
+    min-height: 2.75rem;
+    padding: 0.25rem 1.25rem 0;
+    background: var(--color-marigold);
+    color: var(--color-soot);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--color-soot);
+    touch-action: manipulation;
+  }
+  .paint-button:hover {
+    background: #f8ba4b;
+  }
+  .paint-button:active {
+    translate: 0 2px;
+    box-shadow: 0 1px 0 var(--color-soot);
+  }
+  .paint-button:focus-visible {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 3px;
+  }
+  .paint-button-big {
+    min-height: 3.5rem;
+    padding-inline: 2.25rem;
+    font-size: 1.3rem;
+  }
+  .paint-button-dark {
+    background: var(--color-maroon);
+    color: var(--color-lime);
+  }
+  .paint-button-dark:hover {
+    background: var(--color-maroon-light);
+  }
+
+  .lintel {
+    height: clamp(2.75rem, 8vh, 5rem);
+    background: var(--color-marigold);
+    border-bottom: 10px solid var(--color-teal);
+    box-shadow: 0 5px 0 var(--color-soot);
+  }
+
+  .door-leaf {
+    position: relative;
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1.1fr 1.6fr 1fr;
+    gap: clamp(0.8rem, 2.5vh, 1.6rem);
+    padding: clamp(6rem, 17vh, 10rem) clamp(1rem, 3.5vw, 3.5rem) clamp(1rem, 4vh, 2.5rem);
+    background: var(--color-maroon);
+    border-inline: 3px solid var(--color-maroon-dark);
+    backface-visibility: hidden;
+  }
+  .door-panel {
+    background: var(--color-maroon);
+    border: 7px solid;
+    border-color: var(--color-maroon-dark) var(--color-maroon-light) var(--color-maroon-light) var(--color-maroon-dark);
+  }
+  .door-ring {
+    position: absolute;
+    bottom: 22%;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 6px solid var(--color-marigold);
+    border-radius: 50%;
+    box-shadow: 0 3px 0 var(--color-maroon-dark);
+  }
+
+  /* The sun on its way over the village. */
+  .sun-slider {
+    width: 100%;
+    height: 2.75rem;
+    appearance: none;
+    background: none;
+    cursor: pointer;
+  }
+  .sun-slider::-webkit-slider-runnable-track {
+    height: 6px;
+    background: var(--color-maroon);
+  }
+  .sun-slider::-moz-range-track {
+    height: 6px;
+    background: var(--color-maroon);
+  }
+  .sun-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: -11px;
+    border: 4px solid var(--color-saffron);
+    border-radius: 50%;
+    background: var(--color-marigold);
+  }
+  .sun-slider::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 4px solid var(--color-saffron);
+    border-radius: 50%;
+    background: var(--color-marigold);
+  }
+  .sun-slider:focus-visible {
+    outline: 3px solid var(--color-teal);
+  }
 }
