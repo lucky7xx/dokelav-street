@@ -19,7 +19,7 @@ export function VillageGame() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="fixed inset-0 h-dvh overflow-hidden">
+      <main className="fixed inset-0 h-dvh overflow-hidden bg-soot">
         <iframe
           ref={frame}
           src="/game/index.html"

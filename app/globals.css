@@ -25,7 +25,7 @@
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
-    background: var(--color-maroon-dark);
+    background: var(--color-soot);
     color: var(--color-soot);
     font-weight: 500;
   }
@@ -79,6 +79,7 @@
   .lintel {
     height: clamp(2.75rem, 8vh, 5rem);
     background: var(--color-marigold);
+    border-top: 14px solid var(--color-maroon-dark); /* Safari paints its bars with the colour of this top edge */
     border-bottom: 10px solid var(--color-teal);
     box-shadow: 0 5px 0 var(--color-soot);
   }

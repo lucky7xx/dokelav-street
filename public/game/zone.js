@@ -62,7 +62,11 @@ float street(int ly,vec2 uvm,vec3 paint,out vec3 col,out vec3 N,out float R,out 
   if(ly==16){vec2 q=u*vec2(1.5,.55);vec3 a=sA(q,${S.bark});col=sC(q,${S.bark})*paint*(.7+.6*a.r);N=sN(q,${S.bark})*vec3(1.6,1.6,1.);R=.95;O=a.r;return w;}
   return 0.; }`;
 // used right after the old colour has been worked out
-export const zoneColor = `vec3 zc,zn;float zr,zo;float zw=street(ly,mu,vColor.rgb,zc,zn,zr,zo);diffuseColor.rgb=mix(diffuseColor.rgb*vColor.rgb,zc,zw);`;
+export const zoneColor = `vec3 zc,zn;float zr,zo;float zw=street(ly,mu,vColor.rgb,zc,zn,zr,zo);diffuseColor.rgb=mix(diffuseColor.rgb*vColor.rgb,zc,zw);
+#ifdef PHONE
+if(ly==4)diffuseColor.rgb*=vec3(.80,.755,.68);else if(ly==3)diffuseColor.rgb*=.86;else if(ly==1||ly==2)diffuseColor.rgb*=.93; // phones: the large pale surfaces fill most of an upright screen
+#endif
+`;
 export const zoneNormal = `if(zw>0.){ vec3 a=abs(vWN); bool f=a.y>.7; vec3 T=f||a.z>=a.x?vec3(1.,0.,0.):vec3(0.,0.,1.),B=f?vec3(0.,0.,1.):vec3(0.,1.,0.); vec3 g=normalize(vNormal)*faceDirection; normal=normalize(mix(normal,normalize(g*zn.z+(viewMatrix*vec4(T*zn.x+B*zn.y,0.)).xyz),zw)); }`;
 export const zoneShade = `{ float o=mix(1.,zo,zw); reflectedLight.indirectDiffuse*=o; reflectedLight.indirectSpecular*=o*o; reflectedLight.directDiffuse*=mix(1.,o,.4); }`;
 
