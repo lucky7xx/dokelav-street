@@ -3,6 +3,7 @@
 // For each picture we tell the graphics chip which pieces to draw (WEBGL_multi_draw): only what is near enough and in view, nearest first.
 import * as THREE from 'three';
 import { patch } from './shade.js';
+import { SURFACES, zonePars, zoneColor, zoneNormal, zoneShade, zoneWind, zoneThrough } from './zone.js';
 import { MeshoptSimplifier } from './lib/meshopt_simplifier.js';
 
 const ROUGH = [.15, .5, .92], METAL = [0, .2, .6], GRIME = [0, .4, .85], SOIL = new Set(['dirt', 'field']), TILE = 45, PLAIN = LITE => LITE ? 20 : 45, V3 = THREE.Vector3;
@@ -26,18 +27,18 @@ const CODE = { head: '#include <common>\nflat varying int vCode;', set: 'vCode=i
 
 function materials(R, T, solid, cards, LITE) {
   const size = LITE ? 512 : 1024, an = LITE ? 3 : 8, pic = n => T[n].image, NS = solid.map(n => ({ dirt: .9, field: .7, concrete: .8, cloth: .5 })[n] ?? .75);
-  const A = { uMapA: { value: stack(R, solid.map(pic), size, true, an) }, uNrmA: { value: stack(R, solid.map(n => pic(n + '_n')), size, false, an) } }, B = { uCardA: { value: stack(R, cards.map(pic), size, true, an) } };
+  const A = { uMapA: { value: stack(R, solid.map(pic), size, true, an) }, uNrmA: { value: stack(R, solid.map(n => pic(n + '_n')), size, false, an) } }, Z = Object.fromEntries([['uStC', 'c', true], ['uStN', 'n', false], ['uStA', 'a', false]].map(([u, k, srgb]) => [u, { value: stack(R, SURFACES.map(n => pic(`st/${n}_${k}`)), size, srgb, an) }])), B = { uCardA: { value: stack(R, cards.map(pic), size, true, an) } };
   const white = dot(255, 255, 255), flat = dot(128, 128, 255), pars = 'precision highp sampler2DArray;flat varying int vCode;';
   const wrap = (m, edit, key) => { const first = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { first(s, r); plainBatch(s); s.vertexShader = s.vertexShader.replace('#include <common>', CODE.head).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + CODE.set); edit(s); }; m.customProgramCacheKey = () => key; return m; };
-  const body = wrap(patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: white, normalMap: flat, side: THREE.DoubleSide }), { grime: 'vGr' }), s => { Object.assign(s.uniforms, A);
+  const body = wrap(patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: white, normalMap: flat, side: THREE.DoubleSide }), { grime: 'vGr' }), s => { Object.assign(s.uniforms, A, Z);
     const at = (uv, t = 'uMapA') => `texture(${t},vec3(${uv},float(ly-1)))`;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${pars}uniform sampler2DArray uMapA;uniform sampler2DArray uNrmA;const float RO[3]=${list(ROUGH)};const float ME[3]=${list(METAL)};const float GR[3]=${list(GRIME)};const float NS[${NS.length}]=${list(NS)};`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${pars}uniform sampler2DArray uMapA;uniform sampler2DArray uNrmA;const float RO[3]=${list(ROUGH)};const float ME[3]=${list(METAL)};const float GR[3]=${list(GRIME)};const float NS[${NS.length}]=${list(NS)};`).replace('uniform vec3 uBounce;', `uniform vec3 uBounce;\n${zonePars(LITE)}`)
       .replace('#include <map_fragment>', `int ly=vCode&31;float vGr=GR[(vCode>>9)&3];vec2 mu=vec2(vMapUv.x,-vMapUv.y);
         if(((vCode>>11)&1)==1){ ${soilCode(at('mu'), at('vec2(vMapUv.y,-vMapUv.x)*.41+vec2(.31,-.31)'))} } else if(ly>0) diffuseColor.rgb*=${at('mu')}.rgb;`)
-      .replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor.rgb;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=RO[(vCode>>5)&3];').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=ME[(vCode>>7)&3];')
-      .replace('#include <normal_fragment_maps>', `if(ly>0){ vec3 mapN=${at('mu', 'uNrmA')}.xyz*2.-1.; mapN.xy*=NS[ly-1]; normal=normalize(tbn*mapN); }`); }, 'packed-solid');
+      .replace('#include <color_fragment>', zoneColor).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(RO[(vCode>>5)&3],zr,zw);').replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + zoneShade).replace('#include <metalnessmap_fragment>', 'float metalnessFactor=ME[(vCode>>7)&3];')
+      .replace('#include <normal_fragment_maps>', `if(ly>0){ vec3 mapN=${at('mu', 'uNrmA')}.xyz*2.-1.; mapN.xy*=NS[ly-1]; normal=normalize(tbn*mapN); } ${zoneNormal}`); }, 'packed-solid');
   const card = (uv = 'vMapUv') => `texture(uCardA,vec3(${uv}.x,1.-${uv}.y,float(vCode&31)))`;
-  const leaf = wrap(patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: white, alphaTest: .42, side: THREE.DoubleSide, roughness: .75, envMapIntensity: .7 }), { leaf: 1 }), s => { Object.assign(s.uniforms, B);
+  const leaf = wrap(patch(new THREE.MeshStandardMaterial({ vertexColors: true, map: white, alphaTest: .42, side: THREE.DoubleSide, roughness: .75, envMapIntensity: .7 }), { leaf: 1 }), s => { Object.assign(s.uniforms, B); s.vertexShader = s.vertexShader.replace('float sw=uv.y*.035;', 'float sw=(vCode&31)>=8?0.:uv.y*.035;').replace('#include <project_vertex>', zoneWind + '\n#include <project_vertex>'); s.fragmentShader = s.fragmentShader.replace('#if NUM_DIR_LIGHTS > 0\n{ float thru', '#if NUM_DIR_LIGHTS > 0\n' + zoneThrough + '\n{ float thru');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${pars}uniform sampler2DArray uCardA;`).replace('#include <map_fragment>', `diffuseColor*=${card()};`).replace('textureSize(map,0)', 'textureSize(uCardA,0).xy').replace('#include <color_fragment>', 'diffuseColor.rgb*=vColor.rgb;'); }, 'packed-leaf');
   const dBody = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), dLeaf = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: white, alphaTest: .42 });
   dBody.onBeforeCompile = plainBatch; dBody.customProgramCacheKey = () => 'packed-depth';

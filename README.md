@@ -13,5 +13,16 @@ A walkable 3D village street in Dokelav, Gujarat. Next.js shows the Three.js gam
 - `source/` - tools that made the textures, light and people (not in git, holds a private photo)
 - `public/game/lib/gsap-core.js` - copied from `node_modules/gsap`, used by the drone shot
 - `public/game/batch.js` - draws the whole village in a few draw calls
+- `public/game/zone.js` - the realistic 20 metres in front of the home: surfaces, trees, small things
 - `tools/` - `npm run assets` makes the compressed people and pictures again from `street/`
 - `docs/` - screenshots of each phase
+
+## Your own photos
+
+Put a photo in `photos/` with one of these names and run `node tools/build-street.mjs`: `road`, `gravel`, `litter`, `plaster`, `peel`, `concrete`, `worn`, `brick`, `wood`, `rust`, `bark` (`.jpg`, `.png` or `.webp`).
+Take it straight on, in the shade, filling the picture. It replaces the colour; bumps and roughness stay from Poly Haven.
+
+## Pictures used (Poly Haven, CC0)
+
+Street surfaces: dirt_floor, gravelly_sand, dry_decay_leaves, grey_plaster_03, peeling_painted_wall, cracked_concrete_02, concrete_floor_damaged_01, brick_wall_006, wood_peeling_paint_weathered, rusty_metal_04, bark_brown_02.
+Leaves, cut from the plants shrub_01, shrub_02 and tree_small_02.

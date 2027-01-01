@@ -1,9 +1,10 @@
+import { ZONE_CARDS } from './zone.js';
 // Geometry and texture kit. Units are metres. x = east side (+) / west side (-), y = up, z = along the street, south (+).
 export function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 // ---------- textures: name -> size in metres. Files are tex/NAME.jpg (colour) and tex/NAME_n.jpg (normal map) ----------
 export const TEX = { plaster: 3, paint: 3, concrete: 4, dirt: 2.6, field: 4.2, furrow: 2.6, stubble: 2.6, brick: 1.9, cladBrown: 1.4, cladPale: 1.6, cladMono: 1.6, check: .8, groove: 1.6, rust: 3, clay: 2, bark: 1, wood: 1, cloth: 1.1 };
-export const CARDS = ['leafA', 'leafB', 'leafDry', 'flowerR', 'flowerP', 'grassT', 'weedT', 'frond'];
+export const CARDS = ['leafA', 'leafB', 'leafDry', 'flowerR', 'flowerP', 'grassT', 'weedT', 'frond', ...ZONE_CARDS];
 
 // ---------- height of the land, metres: flat at the temple, a small rise at the home, then a gentle climb to the last house ----------
 const HP = [[-14, 0], [-6, .55], [0, 1.1], [16, 1.65], [24, 2.08], [40, 2.4], [70, 2.8], [122, 3.3]];

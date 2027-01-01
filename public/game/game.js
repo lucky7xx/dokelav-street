@@ -18,6 +18,7 @@ import { kakaFun } from './kaka.js';
 import { babyFun } from './baby.js';
 import { streetMess } from './mess.js';
 import { packVillage, plainBatch } from './batch.js';
+import { SURFACES } from './zone.js';
 import { app, EMBED } from './bridge.js';
 import { drone } from './drone.js';
 const $ = i => document.getElementById(i), cv = $('c'), touch = matchMedia('(pointer:coarse)').matches, V3 = THREE.Vector3, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -25,9 +26,9 @@ if (touch) { document.body.classList.add('t'); $('how').textContent = 'Left thum
 const TD = LITE ? 'tex/m/' : 'tex/'; // phones use smaller pictures
 
 // ---------- loading ----------
-let done = 0; const total = Object.keys(TEX).length * 2 + CARDS.length + 9, step = () => { done++; const p = Math.min(100, Math.round(done / total * 100)); $('bar').firstChild.style.width = p + '%'; $('go').textContent = p < 100 ? `Loading… ${p}%` : 'Building the village…'; app.progress(.62 * p / 100, 'Bringing the paint and bricks'); };
+let done = 0; const total = Object.keys(TEX).length * 2 + CARDS.length + SURFACES.length * 3 + 9, step = () => { done++; const p = Math.min(100, Math.round(done / total * 100)); $('bar').firstChild.style.width = p + '%'; $('go').textContent = p < 100 ? `Loading… ${p}%` : 'Building the village…'; app.progress(.62 * p / 100, 'Bringing the paint and bricks'); };
 const TL = new THREE.TextureLoader(), T = {}, load = async (n, ext, srgb) => { const t = await TL.loadAsync(`${TD}${n}.webp`); t.wrapS = t.wrapT = ext === 'png' ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; t.anisotropy = LITE ? 3 : 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; T[n] = t; step(); return t; };
-await Promise.all([...Object.keys(TEX).flatMap(n => [load(n, 'jpg', 1), load(n + '_n', 'jpg')]), ...CARDS.map(n => load(n, 'png', 1)), load('shirt', 'jpg', 1), load('weave_n', 'jpg'), load('grime', 'jpg').then(t => U.uGrime.value = t), LITE ? step() : TL.loadAsync('tex/light.webp').then(t => { setLight(t.image); step(); }), TL.loadAsync('tex/light2.webp').then(t => { setLight(t.image, 280, 28, 540, 4, 'uLight2'); step(); })]);
+await Promise.all([...Object.keys(TEX).flatMap(n => [load(n, 'jpg', 1), load(n + '_n', 'jpg')]), ...CARDS.map(n => load(n, 'png', 1)), ...SURFACES.flatMap(n => [load(`st/${n}_c`, 'jpg', 1), load(`st/${n}_n`, 'jpg'), load(`st/${n}_a`, 'jpg')]), load('shirt', 'jpg', 1), load('weave_n', 'jpg'), load('grime', 'jpg').then(t => U.uGrime.value = t), LITE ? step() : TL.loadAsync('tex/light.webp').then(t => { setLight(t.image); step(); }), TL.loadAsync('tex/light2.webp').then(t => { setLight(t.image, 280, 28, 540, 4, 'uLight2'); step(); })]);
 
 // ---------- renderer and sky ----------
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = LITE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = THREE.AgXToneMapping; setLand(land); R.info.autoReset = false; setRenderer(R);
