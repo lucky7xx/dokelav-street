@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "street/**",
     "source/**",
     "public/game/**",
+    "tools/three-r160/**",
   ]),
 ]);
 

@@ -32,7 +32,7 @@ body.busy #ckplay,body.busy #acts{display:none} /* the big map has its own butto
 .embed #start,.embed #menu{display:none!important} /* the React page around the game draws these */
 </style>
 <script>try { self.EMBED = parent !== self && parent.location.origin === location.origin; } catch { self.EMBED = false; } if (self.EMBED) document.documentElement.classList.add('embed');</script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three/three.js","three/addons/":"./lib/three/"}}</script>
 </head><body>
 <div id="stage"><canvas id="c" tabindex="0" aria-label="3D street. Walk with W A S D, look with the mouse."></canvas></div>
 <canvas id="map" class="hud" width="332" height="472" role="button" aria-label="Street map. Click a place to go there."></canvas>

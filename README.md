@@ -10,10 +10,11 @@ Add `?stats` to the address to see how a phone is doing: pictures per second, sh
 
 - `app/`, `components/` - the Next.js page: loading door, start sign, menu
 - `lib/game-bridge.ts` - the messages between the page and the game (the game's side is `public/game/bridge.js`)
-- `public/game/` - the working copy of the game (plain JavaScript, Three.js r160 from a CDN)
+- `public/game/` - the working copy of the game (plain JavaScript)
 - `street/` - untouched backup, never edit (not in git)
 - `source/` - tools that made the textures, light and people (not in git, holds a private photo)
 - `public/game/lib/gsap-core.js` - copied from `node_modules/gsap`, used by the drone shot
+- `public/game/lib/three/` - Three.js 0.188, made by `npm run three`; nothing comes from another website
 - `public/game/batch.js` - draws the whole village in a few draw calls
 - `public/game/zone.js` - realistic surfaces, leaves and wind for the whole village, and the things in front of the home
 - `public/game/dress.js` - finds free places by the walls and puts cots, pots, drums, plants and cables there
