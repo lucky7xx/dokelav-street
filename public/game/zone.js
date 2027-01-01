@@ -8,43 +8,41 @@ const S = Object.fromEntries(SURFACES.map((n, i) => [n, i + '.']));
 
 // ---------- shader ----------
 // TEX names in the order of kit.js: 1 plaster 2 paint 3 concrete 4 dirt 5 field 6 furrow 7 stubble 8 brick 9-11 cladding 12 check 13 groove 14 rust 15 clay 16 bark 17 wood 18 cloth
-export const zonePars = LITE => `uniform sampler2DArray uStC;uniform sampler2DArray uStN;uniform sampler2DArray uStA;
+export const zonePars = LITE => `uniform sampler2DArray uStC;uniform sampler2DArray uStN;uniform sampler2DArray uStA;uniform sampler2D uWays;const float AG[8]=float[](.12,.24,.4,.54,.66,.76,.88,1.);
 #define sC(u,l) texture(uStC,vec3((u).x,-(u).y,l)).rgb
 #define sN(u,l) (texture(uStN,vec3((u).x,-(u).y,l)).xyz*2.-1.)
 #define sA(u,l) texture(uStA,vec3((u).x,-(u).y,l)).rgb
 float gB(vec2 u){return texture2D(uGrime,u).b;}
-vec3 dry(vec3 c){return mix(vec3(dot(c,vec3(.3,.59,.11))),c,.62)*vec3(1.25,1.2,1.05);}
+vec3 dry(vec3 c){return mix(vec3(dot(c,vec3(.3,.59,.11))),c,.62)*vec3(1.22,1.16,.82);}
 vec2 turn(vec2 u){return vec2(.8*u.x-.6*u.y,.6*u.x+.8*u.y);}
 float blob(vec2 p,vec2 c,vec2 r){vec2 d=(p-c)/r;return exp(-dot(d,d));}
 // sets: col (finished colour), N (bumps: along, across, out), R roughness, O shade in the cracks. Gives back how much of it to use.
 float street(int ly,vec2 uvm,vec3 paint,out vec3 col,out vec3 N,out float R,out float O){
   N=vec3(0.,0.,1.);R=.9;O=1.;col=paint;vec3 p=vWP,an=abs(vWN);
-  if(p.x<${ZONE.x0.toFixed(1)}||p.x>${ZONE.x1.toFixed(1)}||p.z<${(ZONE.z0 - .6).toFixed(1)}||p.z>${(ZONE.z1 + .6).toFixed(1)}||ly==0)return 0.;
-  bool up=an.y>.6;float w=up&&ly==4?smoothstep(${(ZONE.z0 - .6).toFixed(1)},${(ZONE.z0 + .6).toFixed(1)},p.z)*(1.-smoothstep(${(ZONE.z1 - .6).toFixed(1)},${(ZONE.z1 + .6).toFixed(1)},p.z)):step(${ZONE.z0.toFixed(1)},p.z)*step(p.z,${ZONE.z1.toFixed(1)});
-  if(w<=0.)return 0.;
-  vec2 u=an.y>.7?p.xz:an.x>an.z?p.zy:p.xy;float gy=p.y-texture2D(uLand,(p.xz-vec2(-696.,-516.))/vec2(1116.,1122.)).r;
+  float w=1.-smoothstep(${LITE ? '24.,36.' : '75.,110.'},distance(cameraPosition,p));if(ly==0||ly==12||ly==13||ly==18||ly>=5&&ly<=7||w<=0.)return 0.; // far away the plain look is enough
+  bool up=an.y>.6;float age=AG[(vCode>>12)&7];
+  vec2 u=an.y>.7?p.xz:an.x>an.z?p.zy:p.xy;vec2 mp=(p.xz-vec2(-696.,-516.))/vec2(1116.,1122.);float gy=p.y-texture2D(uLand,mp).r;
   float n1=gB(p.xz*.043),n2=gB(u*.17+.3),n3=gB(u*.63+.1);
   if(ly==4){ // ---- the ground: hard earth, two wheel tracks, loose grit at the edges, fallen leaves, damp places
     vec2 q=turn(u);vec3 a=sC(u*.43,${S.road}),b=sC(q*.29+.3,${S.road}),g=sC(q*.62,${S.gravel}),ha=sA(u*.43,${S.road}),hg=sA(q*.62,${S.gravel});
-    float r=abs(p.x-sin(p.z*.07)*.15),track=exp(-pow((r-.8+(n2-.5)*.16)/.25,2.))*(.55+.45*n3),edge=smoothstep(1.3,2.5,r+(n2-.5)*1.5);
+    vec2 ways=texture2D(uWays,mp).rg;float r=abs(p.x)<4.2&&p.z>-8.&&p.z<104.?abs(p.x-sin(p.z*.07)*.15):ways.r*4.,track=exp(-pow((r-.8+(n2-.5)*.16)/.25,2.))*(.55+.45*n3),edge=smoothstep(1.3,2.5,r+(n2-.5)*1.5);edge=mix(edge,.25+.7*n2,smoothstep(2.8,3.7,r));
     float mg=smoothstep(.32,.68,edge*.95+.28*(1.-track)*n3+(hg.b-.5)*.55-track*.3);
     vec3 e=mix(a,b,smoothstep(.38,.62,n1*.5+n2*.5+(ha.b-.5)*.25));col=mix(e,g*1.05,mg);
     col*=vec3(.92,.84,.73)*(.72+.42*n1+.3*(n2-.5));col=mix(col,vec3(dot(col,vec3(.3,.59,.11)))*vec3(1.1,1.,.86),.35*smoothstep(.4,.8,n2));col*=1.-.26*track;col*=1.+.16*(1.-track)*smoothstep(.5,.15,r);
-    N=mix(mix(sN(u*.43,${S.road}),sN(q*.29+.3,${S.road}),.35),sN(q*.62,${S.gravel}),mg)*vec3(1.5,1.5,1.);N.xy*=1.-.45*track;N.x+=track*(r-.8)*sign(p.x)*1.1;
+    N=mix(mix(sN(u*.43,${S.road}),sN(q*.29+.3,${S.road}),.35),sN(q*.62,${S.gravel}),mg)*vec3(1.5,1.5,1.);N.xy*=1.-.45*track;if(abs(p.x)<4.2)N.x+=track*(r-.8)*sign(p.x)*1.1;
     R=mix(mix(ha.g,hg.g,mg),.8,track*.4);O=mix(ha.r,hg.r,mg);
-    float lf=blob(p.xz,vec2(-3.1,12.6),vec2(1.5,3.6))*1.05+blob(p.xz,vec2(-4.,1.),vec2(1.3,1.6))*.8+smoothstep(2.1,2.9,r)*.3*n1;lf=smoothstep(.52,.8,lf*(.55+.9*n3)+(n2-.5)*.5);
+    float lf=ways.g*1.1+smoothstep(2.1,2.9,r)*.3*n1;lf=smoothstep(.52,.8,lf*(.55+.9*n3)+(n2-.5)*.5);
     if(lf>.01){vec3 al=sA(q*.9,${S.litter});lf*=smoothstep(.25,.5,al.b+lf*.45);col=mix(col,dry(sC(q*.9,${S.litter})),lf*.85);N=mix(N,sN(q*.9,${S.litter})*vec3(1.3,1.3,1.),lf);R=mix(R,.85,lf);O=mix(O,al.r,lf);}
-    float wet=smoothstep(.3,.62,max(blob(p.xz,vec2(-2.7,5.5),vec2(.8,1.15))*1.25,blob(p.xz,vec2(2.35,7.2),vec2(.34,4.6))*.85)*(.6+.8*n3)+(.5-ha.b)*.25);
+    float wet=smoothstep(.3,.62,max(blob(p.xz,vec2(-2.7,5.5),vec2(.8,1.15))*1.25,blob(p.xz,vec2(2.35,7.2),vec2(.34,4.6))*.85)*(.6+.8*n3)+(.5-ha.b)*.25);wet=max(wet,.8*smoothstep(.80,.92,gB(p.xz*.031+.37)*.7+n3*.3));
     col*=1.-.52*wet;R=mix(R,.3+.25*ha.g,wet);N.xy*=1.-.5*wet;
     return w; }
-  bool home=p.x<0.&&p.z<8.25&&p.z>1.5;float age=home?.24:p.x<0.?.66:p.z<9.45?1.:.72;
   if(ly<=2){ // ---- painted walls: uneven plaster, cracks, paint that comes off, damp that climbs from the ground
     vec2 q=u*.47+vec2(age*3.7,0.);vec3 a=sC(u*.4,${S.plaster}),aa=sA(u*.4,${S.plaster}),c=sC(q,${S.peel}),ca=sA(q,${S.peel});
-    float h=gy-(home||p.x>0.?.45:.3),low=up?0.:smoothstep(.95,.02,h+(n2-.5)*.9),dm=age*(.62*smoothstep(.47,.72,gB(u*.071+age)*.55+n2*.45)+.95*low);
+    float h=gy-.38,low=up?0.:smoothstep(.95,.02,h+(n2-.5)*.9),dm=age*(.62*smoothstep(.47,.72,gB(u*.071+age)*.55+n2*.45)+.95*low);
     float off=smoothstep(.55,.3,ca.b)*smoothstep(.1,.42,dm);off=max(off,smoothstep(.70,.82,dm*.85+(aa.b-.5)*.35+(n3-.5)*.35));
     vec3 pa=mix(a,c,.35+.4*age)*paint;pa*=1.+(n1-.5)*.22*age;pa*=mix(1.,.55+.45*ca.r,smoothstep(.05,.4,dm)); // the cracks are darker
-    vec3 raw=vec3(.46,.40,.325)*(a.g*1.35);col=mix(pa,raw,off);
-    float tide=(up?0.:1.)*age*smoothstep(.0,.12,.42+.5*n2-h),line=(up?0.:1.)*age*exp(-pow((.44+.5*n2-h)/.045,2.));col*=1.-.36*tide*(.6+.6*n3);col=mix(col,vec3(.72,.69,.62),line*.22);
+    vec3 raw=vec3(.46,.40,.325)*(a.g*1.35)*clamp(.42+1.1*dot(paint,vec3(.3,.59,.11)),.45,1.);col=mix(pa,raw,off);
+    float tide=(up?0.:1.)*age*smoothstep(.0,.12,.42+.5*n2-h),line=(up?0.:1.)*age*exp(-pow((.44+.5*n2-h)/.045,2.));col*=1.-.36*tide*(.6+.6*n3);col=mix(col,vec3(.72,.69,.62)*clamp(.2+1.3*dot(paint,vec3(.3,.59,.11)),.2,1.),line*.22);
     N=sN(u*.4,${S.plaster})*vec3(1.1,1.1,1.)+vec3(sN(q,${S.peel}).xy*(.6+2.2*min(1.,dm*1.5)),0.);N.xy+=off*(1.-off)*1.2*(vec2(n3,n2)-.5);
     R=mix(clamp(.55+.45*aa.g,0.,1.),.95,off)-.18*tide;O=mix(1.,ca.r,.4+.6*min(1.,dm))*mix(1.,aa.r,.25);return w; }
   if(ly==3){ // ---- cement: old stains, hair cracks, dust and oil on top
@@ -52,12 +50,14 @@ float street(int ly,vec2 uvm,vec3 paint,out vec3 col,out vec3 N,out float R,out 
     col=mix(a,b,m)*paint*(.84+.34*n2);N=mix(sN(u*.33,${S.worn}),sN(turn(u)*.41,${S.concrete}),m)*vec3(2.2,2.2,1.);R=mix(aa.g,ba.g,m);O=mix(aa.r,ba.r,m);
     if(up&&vWN.y<0.){col*=.9;}else if(up){float dust=smoothstep(.42,.78,n2*.55+gB(u*.31+.6)*.45);col=mix(col,sC(u*.5,${S.road})*.92,dust*.5);R=mix(R,.95,dust*.5);
       float oil=smoothstep(.35,.7,blob(p.xz,vec2(-5.6,9.35),vec2(.34,.3))*(.7+.6*n3)+.12);float wet=smoothstep(.3,.6,blob(p.xz,vec2(-4.3,5.55),vec2(1.5,.55))*(.55+.9*n3));col*=(1.-.6*oil)*(1.-.45*wet);R=mix(R,.28,max(oil*.7,wet*.8));
-      float lf=smoothstep(.55,.85,blob(p.xz,vec2(-4.3,12.6),vec2(1.3,3.4))*(.5+.9*n3)+(n2-.5)*.4);if(lf>.01){vec3 al=sA(u*.9,${S.litter});lf*=smoothstep(.3,.55,al.b+lf*.3);col=mix(col,dry(sC(u*.9,${S.litter})),lf);N=mix(N,sN(u*.9,${S.litter}),lf);O=mix(O,al.r,lf);} }
+      float lf=smoothstep(.55,.85,texture2D(uWays,mp).g*(.5+.9*n3)+(n2-.5)*.4);if(lf>.01){vec3 al=sA(u*.9,${S.litter});lf*=smoothstep(.3,.55,al.b+lf*.3);col=mix(col,dry(sC(u*.9,${S.litter})),lf);N=mix(N,sN(u*.9,${S.litter}),lf);O=mix(O,al.r,lf);} }
     else {float run=smoothstep(.45,.8,gB(vec2(u.x*.55,u.y*.07))*.7+n3*.3);col*=1.-.3*run;float low=smoothstep(.4,.0,gy+(n2-.5)*.4);col=mix(col,sC(u*.5,${S.road})*.8,low*.55);}
     return w; }
   if(ly==8){vec2 q=u*.62;vec3 a=sA(q,${S.brick});col=sC(q,${S.brick})*paint*(.75+.5*n2);N=sN(q,${S.brick})*vec3(1.4,1.4,1.);R=a.g;O=a.r;return w;}
   if(ly==17){ // ---- doors and frames: paint worn down to the wood
     vec2 q=vec2(u.y,u.x)*vec2(.8,1.5);vec3 a=sA(q,${S.wood});float wr=smoothstep(.45,.15,a.b)*smoothstep(.42,.74,n2*.45+n3*.45+.3*smoothstep(1.3,.2,gy));col=mix(sC(q,${S.wood})*paint*.95,vec3(.16,.115,.085)*(.5+sC(q,${S.wood}).g),wr*.75);col*=.8+.4*n3;N=sN(q,${S.wood})*vec3(2.,2.,1.);N.xy=N.yx;R=mix(.5+.2*n3,.9,wr);O=a.r;return w; }
+  if(ly==15||ly>=9&&ly<=11){ // ---- roof tiles and stone cladding keep their picture, but get old: black streaks, dust, uneven shine
+    vec3 old=texture(uMapA,vec3(uvm,float(ly-1))).rgb,a=sA(u*.33,${S.worn}),c=sC(u*.33,${S.worn});float st=smoothstep(.42,.8,n2*.5+gB(vec2(u.x*.6,u.y*.13))*.5)*age;col=old*paint*mix(vec3(1.),vec3(.42,.40,.36),st*.75)*(.78+.45*n3);col=mix(col,col*c*1.5,.45);R=.6+.35*a.g;O=a.r;N=texture(uNrmA,vec3(uvm,float(ly-1))).xyz*2.-1.;return ly==15?w*.9:w;}
   if(ly==14){vec3 a=sA(u*.5,${S.rust});col=sC(u*.5,${S.rust})*paint;N=sN(u*.5,${S.rust})*vec3(1.5,1.5,1.);R=a.g;O=a.r;return w;}
   if(ly==16){vec2 q=u*vec2(1.5,.55);vec3 a=sA(q,${S.bark});col=sC(q,${S.bark})*paint*(.7+.6*a.r);N=sN(q,${S.bark})*vec3(1.6,1.6,1.);R=.95;O=a.r;return w;}
   return 0.; }`;
@@ -131,8 +131,8 @@ export function buildZone(k, { LITE, rng, HOME, lev }) {
     // service wires from the pole to the two houses
     k.wire([-3.5, 6.5, 15.6], [-6.3, 6.9, 8.25], .35, .011, 10); k.wire([-3.5, 6.35, 15.7], [-6.25, 6.3, 15.2], .1, .011, 6); k.wire([-3.5, 6.6, 15.5], [5.4, 3.3, 9.3], .55, .01, 14); k.wire([-3.5, 6.45, 15.6], [6.3, 3.3, 9.6], .5, .009, 14);
     { let p = null; for (let j = 0; j <= 10; j++) { const t = j / 10, q = [-6.28 - .02, 3.32 - .05 * Math.abs(Math.sin(t * 9.4)), 8.4 + 7 * t]; if (p) k.tube('wire', p, q, .009, 3); p = q; } } }
-  k.r = r0; k.col.length = col; // none of this is in the way: you can walk past everything
+  k.trees.push([-4.3, 0, 9.9], [-4.3, 0, 11.6], [-4.3, 0, 13.2], [-4.3, 0, 15.2], [-5.9, 0, .3]); k.r = r0; k.col.length = col; // none of this is in the way: you can walk past everything
   const lift = lev(-3.2, 9.4); k.drape = false; k.lift = lift; k.solid(5.45, 6.25, .3, 1, 3, 4.9); k.solid(5.9, 6.5, .3, 1.5, -.1, 1); k.lift = HOME; k.solid(-4.6, -4.1, .2, 1.3, 2.85, 3.35);
 }
 // paints and plants that only this street uses
-export const ZONE_MATS = L => ({ leafNeem: L('neem', '#9a9c86'), leafSprig: L('sprig', '#76866c'), fallen: L('fallen', '#a89a86'), rope: { color: '#b39a6c', tex: null, rough: .95, metal: 0 }, quilt: { color: '#6b4a3e', tex: null, rough: .95, metal: 0, grime: .1 }, matla: { color: '#b0694a', tex: 'concrete', rough: .9, metal: 0, grime: .2 }, bluePlastic: { color: '#1f5f9c', tex: null, rough: .45, metal: 0 }, sheetPrint: { color: '#8f4a3c', tex: null, rough: .95, metal: 0, grime: 0 }, kurta: { color: '#d9d7d0', tex: null, rough: .95, metal: 0, grime: 0 }, brickOne: { color: '#9c4f38', tex: 'concrete', rough: .9, metal: 0, grime: .2 }, sand: { color: '#cdb48c', tex: 'dirt', rough: 1, metal: 0 }, ochreTrim: { color: '#c98a2f', tex: 'paint', rough: .85, metal: 0, grime: .3 } });
+export const ZONE_MATS = L => ({ leafNeem: L('neem', '#9a9c86'), leafNeemDry: L('neem', '#b39c6c'), leafNeemFar: L('neem', '#8c9677'), leafSprig: L('sprig', '#76866c'), fallen: L('fallen', '#a89a86'), rope: { color: '#b39a6c', tex: null, rough: .95, metal: 0 }, quilt: { color: '#6b4a3e', tex: null, rough: .95, metal: 0, grime: .1 }, matla: { color: '#a8664a', tex: null, rough: .9, metal: 0, grime: .2 }, bluePlastic: { color: '#1f5f9c', tex: null, rough: .45, metal: 0 }, sheetPrint: { color: '#8f4a3c', tex: null, rough: .95, metal: 0, grime: 0 }, kurta: { color: '#d9d7d0', tex: null, rough: .95, metal: 0, grime: 0 }, brickOne: { color: '#9c4f38', tex: 'concrete', rough: .9, metal: 0, grime: .2 }, sand: { color: '#cdb48c', tex: 'dirt', rough: 1, metal: 0 }, ochreTrim: { color: '#c98a2f', tex: 'paint', rough: .85, metal: 0, grime: .3 } });

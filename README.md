@@ -13,7 +13,8 @@ A walkable 3D village street in Dokelav, Gujarat. Next.js shows the Three.js gam
 - `source/` - tools that made the textures, light and people (not in git, holds a private photo)
 - `public/game/lib/gsap-core.js` - copied from `node_modules/gsap`, used by the drone shot
 - `public/game/batch.js` - draws the whole village in a few draw calls
-- `public/game/zone.js` - the realistic 20 metres in front of the home: surfaces, trees, small things
+- `public/game/zone.js` - realistic surfaces, leaves and wind for the whole village, and the things in front of the home
+- `public/game/dress.js` - finds free places by the walls and puts cots, pots, drums, plants and cables there
 - `tools/` - `npm run assets` makes the compressed people and pictures again from `street/`
 - `docs/` - screenshots of each phase
 

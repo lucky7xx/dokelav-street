@@ -2,6 +2,7 @@
 import { Kit, TEX, CARDS, rng, land, LITE } from './kit.js';
 import { at } from './plan.js';
 import { buildZone, ZONE_MATS } from './zone.js';
+import { dress } from './dress.js';
 import { buildWest, WEST_ROADS, hatch } from './west.js';
 import { buildSUV, SUV_MATS } from './suv.js';
 import { buildClimb } from './climb.js';
@@ -457,7 +458,8 @@ export async function buildStreet(tick = () => 0) {
   await tick(); buildAmba(k, { rng, spline, LITE });
   await tick(); buildFields(k, { rng, spline, LITE });
   buildZone(k, { LITE, rng, HOME, lev });
+  dress(k, { LITE, rng, roads: [...ROADS, ...AROUND_ROADS, ...AMBA_ROADS], spline });
   // the owner's SUV in front of the iron gate, nose to the gate
   { const c = k.col.length; for (const part of ['body', 'wheel']) { k.group('SUV ' + part, false, 0); k.G.fine = 1; buildSUV(k, tools, 0, 0, 0, LITE, 0, part); } k.col.length = c; } // built at the middle of the plan; ride.js puts it at the gate and drives it
-  return Object.assign(k.seal(), { beasts: k.beasts, signs: k.signs, col: k.col, bikes: k.bikes, roads: [...ROADS, ...AROUND_ROADS, ...AMBA_ROADS, ...FIELD_ROADS], spline });
+  return Object.assign(k.seal(), { trees: k.trees, dressed: k.dressed, beasts: k.beasts, signs: k.signs, col: k.col, bikes: k.bikes, roads: [...ROADS, ...AROUND_ROADS, ...AMBA_ROADS, ...FIELD_ROADS], spline });
 }
